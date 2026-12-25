@@ -16,7 +16,7 @@ telstar status                        machines that are on, and compute units le
 telstar stop                          turn the machines off now
 telstar login                         sign in to Google
 
---gpu L4|T4|G4|A100   without it: whatever is already on, else an L4, else a T4`;
+--gpu best|G4|A100|L4|T4   without it: whatever is already on, else an L4, else a T4. best: the same, starting at a G4`;
 
 const CLI_VERSION = '0.8.1'; // local.py drives this version's commands
 const GPUS = ['L4', 'T4', 'G4', 'A100'];
@@ -93,7 +93,7 @@ function pack(file, root, paths, loose = []) {
 }
 
 async function work({ gpu, tools, prepare }) {
-  if (gpu && !GPUS.includes(gpu)) throw new Error('--gpu ' + GPUS.join('|'));
+  if (gpu && gpu !== 'BEST' && !GPUS.includes(gpu)) throw new Error('--gpu best|' + GPUS.join('|'));
   const id = randomBytes(6).toString('hex');
   const tmp = mkdtempSync(join(tmpdir(), 'telstar-'));
   try {
@@ -101,7 +101,7 @@ async function work({ gpu, tools, prepare }) {
     const boot = join(tmp, 'boot.py');
     writeFileSync(boot, `${remote}\n_boot(${JSON.stringify(tools)})\n`);
     // The machine is requested now, while the files are still being packed
-    const cli = local({ gpu: gpu || 'L4', auto: !gpu, boot });
+    const cli = local({ gpu: gpu === 'BEST' ? 'G4' : gpu || 'L4', auto: !gpu || gpu === 'BEST', boot });
     let job;
     try {
       job = await prepare(join(tmp, id + '.tgz'));
@@ -257,12 +257,14 @@ async function test() {
   if (!py) return console.log('ok (local.py not tested: the Colab CLI is not installed)');
   execFileSync(py.exe, ['-c', `import sys; sys.path.insert(0, sys.argv[1])
 from local import plan
-assert plan("L4", True, set(), False) == ["L4", "T4"]
-assert plan("L4", True, set(), True) == ["T4"]
-assert plan("L4", True, {"T4"}, False) == ["T4"]
-assert plan("L4", True, {"T4", "L4"}, True) == ["L4"]
-assert plan("L4", True, {"A100"}, False) == ["L4", "T4"]
-assert plan("A100", False, {"T4"}, True) == ["A100"]
+assert plan("L4", True, set(), set()) == ["L4", "T4"]
+assert plan("L4", True, set(), {"L4"}) == ["T4"]
+assert plan("L4", True, set(), {"L4", "T4"}) == ["T4"]
+assert plan("L4", True, {"T4"}, set()) == ["T4"]
+assert plan("L4", True, {"T4", "L4"}, {"L4"}) == ["L4"]
+assert plan("L4", True, {"A100"}, set()) == ["A100"]
+assert plan("G4", True, set(), {"A100"}) == ["G4", "L4", "T4"]
+assert plan("A100", False, {"T4"}, {"A100"}) == ["A100"]
 compile(open(sys.argv[1] + "/remote.py", encoding="utf8").read(), "remote.py", "exec")`, here], { stdio: 'inherit', env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1', ...py.env } });
   console.log('ok');
 }

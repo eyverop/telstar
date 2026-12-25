@@ -12,11 +12,12 @@ import sys
 import tempfile
 import time
 
+os.environ.setdefault("REQUEST_TIMEOUT", "60")  # the CLI gives a slow connection 10 s, and then takes it for a lost one
 from colab_cli.cli import app
 
-NO_L4_MIN = 30  # after a refusal, go straight to a T4 for this long
+ORDER = ("G4", "A100", "L4", "T4")  # best first
+REFUSED_MIN = 30  # a GPU Google had none of is not asked for again for this long
 TMP = tempfile.gettempdir()
-NO_L4 = os.path.join(TMP, "telstar-no-l4")
 LOCK = os.path.join(TMP, "telstar.lock")
 
 
@@ -51,11 +52,18 @@ def colab(*args, show=False):
     return not code, said.getvalue()
 
 
+def leave(code):
+    """After a lost connection the CLI leaves a thread listening, and a normal exit would wait for it forever."""
+    sys.stdout.flush()
+    sys.stderr.flush()
+    os._exit(code)
+
+
 def fail(text):
     if re.search(r"authorization code", text, re.I):
         text = "NOT_SIGNED_IN"
     print(json.dumps({"error": text.strip()[-1500:]}), flush=True)
-    sys.exit(1)
+    leave(1)
 
 
 @contextlib.contextmanager
@@ -78,11 +86,15 @@ def lock():
 
 
 def plan(want, auto, running, refused):
-    """Machines to try, in order. Reusing one that is already on beats asking for a better one."""
+    """Machines to try, in order. Reusing one that is already on beats asking for a better one: many accounts get one at a time."""
     if not auto:
         return [want]
-    on = [g for g in ("L4", "T4") if g in running]
-    return on[:1] or (["T4"] if refused else [want, "T4"])
+    on = [g for g in ORDER if g in running]
+    return on[:1] or [g for g in ORDER[ORDER.index(want):] if g not in refused or g == "T4"]
+
+
+def no(gpu):
+    return os.path.join(TMP, f"telstar-no-{gpu.lower()}")
 
 
 def machine(want, auto, boot):
@@ -91,7 +103,7 @@ def machine(want, auto, boot):
         if not ok:
             fail(listed)
         running = {g.upper() for g in re.findall(r"\[telstar-(\w+)\]", listed)}
-        refused = os.path.exists(NO_L4) and time.time() - os.path.getmtime(NO_L4) < NO_L4_MIN * 60
+        refused = {g for g in ORDER if os.path.exists(no(g)) and time.time() - os.path.getmtime(no(g)) < REFUSED_MIN * 60}
         text = ""
         options = plan(want, auto, running, refused)
         for gpu in options:
@@ -111,8 +123,8 @@ def machine(want, auto, boot):
                         colab("stop", "-s", name)
                         fail(text)
                     return name
-            if gpu == "L4":
-                open(NO_L4, "w").close()
+            if not running:  # with another machine on, the refusal may only mean "one at a time"
+                open(no(gpu), "w").close()
         fail(text)
 
 
@@ -147,7 +159,13 @@ def main():
         if not ok:
             fail(text)
     up = time.time() - t - ready
-    ok, text = colab("exec", "-s", name, "--timeout", "0", "-f", job["script"], show=True)
+    for wait in (2, 5, 15, 0):
+        ok, text = colab("exec", "-s", name, "--timeout", "0", "-f", job["script"], show=True)
+        # The job goes on there without us: asking again waits for it and gets the same result, it does not repeat it
+        if ok or not wait or "Connection was lost" not in text:
+            break
+        print("The connection dropped: picking the job up again...", file=sys.stderr, flush=True)
+        time.sleep(wait)
     done = re.search(r"TELSTAR (\d+) ([0-9a-f]{64})", text)
     if not ok or (job["result"] and not done):
         fail("The job failed on the machine:\n" + text)
@@ -163,3 +181,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+    leave(0)

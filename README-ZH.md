@@ -5,7 +5,7 @@
 <p align="center">
   <b>送上去，带回来。</b><br>
   <i>为每个 Claude Code 项目接上 Google Colab 的 GPU。</i><br>
-  <sub>版本 1.0.0 · <a href="https://eyver.top/telstar/">网站</a></sub>
+  <sub>版本 1.1.0 · <a href="https://eyver.top/telstar/">网站</a></sub>
 </p>
 
 <p align="center">
@@ -33,7 +33,7 @@ npx -y github:eyverop/telstar install
 如果 npm 较慢或没有安装 Git，可以用下面这一行，效果相同，获取安装包约需 4 秒，而不是 16 到 25 秒。它固定在一个版本：
 
 ```sh
-npx -y https://codeload.github.com/eyverop/telstar/tar.gz/v1.0.0 install
+npx -y https://codeload.github.com/eyverop/telstar/tar.gz/v1.1.0 install
 ```
 
 需要 [Claude Code](https://claude.com/claude-code)、Node 22 或更新版本、Git，以及可以使用 [Colab](https://colab.research.google.com/) 的 Google 账号。再次运行同一行即可更新。
@@ -84,7 +84,7 @@ Claude Code 把繁重的任务交给 Google Colab 上的 GPU 机器，再把成�
 
 1. **上传。** Telstar 先打开一次页面，查明它用到哪些文件，只打包这些；同时向 Colab 申请机器：优先用已开启的，其次 L4，再次 T4。
 2. **运行。** 八个浏览器分担所有帧，由 ffmpeg 合成。使用 `run` 时，命令在文件夹副本中以 bash 运行；命令里提到 Blender 时会自动安装。
-3. **返回。** 文件下载后用 SHA-256 校验，再一次性移到目标位置，断网也不会留下半个文件。
+3. **返回。** 文件下载后用 SHA-256 校验，再一次性移到目标位置，断网也不会留下半个文件。如果任务运行途中断线，Telstar 会接回同一个任务，不会重复执行。
 
 本机的所有步骤共用一个 Python 进程，因为每一步都重新启动 Python 比渲染本身还慢。
 
@@ -92,8 +92,8 @@ Claude Code 把繁重的任务交给 Google Colab 上的 GPU 机器，再把成�
 
 ## 限制
 
-- **方案与单元。** L4 等 GPU 需要付费的 Colab 方案或计算单元，机器开着就会消耗单元。测量当天，8 核 T4 每小时 2.17 单元，标准 T4 每小时 1.32 单元。
-- **可用性。** Google 不一定有空闲的 L4，这时 Telstar 会申请 T4；如果也没有，它会说明情况，由 Claude 在本机完成。
+- **方案与单元。** L4 等 GPU 需要付费的 Colab 方案或计算单元，机器开着就会消耗单元。据 [Google](https://one.google.com/about/google-ai-plans/) 2026 年 12 月 25 日的说明，Google AI Plus 每月含 50 单元，AI Pro 含 200 单元。测量当天，8 核 T4 每小时 2.17 单元，标准 T4 每小时 1.32 单元。
+- **可用性。** Google 不一定有空闲的 L4，这时 Telstar 会申请 T4；如果也没有，它会说明情况，由 Claude 在本机完成。运行模型和大型 3D 时，`--gpu best` 会从 G4 和 A100 开始申请。许多账号同一时间只能开一台机器。
 - **隐私。** 任务所需的文件会上传到 Google 的机器。`.git`、`node_modules` 和 `.env*` 不会上传，但其他含有密钥或客户数据的文件会，请不要放在该文件夹里。
 - **小任务。** 本机半分钟内能完成的任务，在本机更快。
 - **取消。** 中断命令后，云端任务会继续运行，直到结束或执行 `telstar stop`。

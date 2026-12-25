@@ -37,7 +37,13 @@ The page sets `window.duration` (seconds) and `window.render = (t) => …`, whic
 
 ## GPU
 
-Leave `--gpu` out: it uses the machine that is on, else an L4, else a T4 with 8 cores, which renders almost as fast. `--gpu A100` or `G4` only for models or 3D scenes that do not fit in 16 GB: they cost several times more.
+Never wait for a better card: ask for the best one the job can use, and take what is free. The result is the same on all of them; only the time changes.
+
+- **HTML videos and ffmpeg:** leave `--gpu` out. It uses the machine that is on, else an L4, else a T4 with 8 cores. Drawing is mostly processor work: an L4 took 9.7 s where that T4 took 13.
+- **Models, CUDA and 3D scenes of more than about two minutes, or that do not fit in 16 GB:** `--gpu best`. It asks for a G4, an A100, an L4 and a T4, in that order, and skips for half an hour the ones Google had none of. The top two cost several times more per hour.
+- Many accounts get one machine at a time, so jobs line up on it. `--gpu A100` fails while another one is on: `T stop` first, if no other session is using it.
+
+A new 3D scene goes to [Bob](https://github.com/bndrwe/bob) first. Blender is for what Bob does not do.
 
 ## Rules
 
