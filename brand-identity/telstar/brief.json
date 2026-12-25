@@ -1,0 +1,44 @@
+{
+  "schema": "brand-identity/brief@1",
+  "brand": "telstar",
+  "tagline": "Up, and back.",
+  "site": null,
+  "languages": [
+    "en",
+    "es"
+  ],
+  "doc_lang": "en",
+  "numbers": true,
+  "components": {
+    "logo": "new",
+    "type": "new",
+    "palette": "new"
+  },
+  "sources": {},
+  "sets": 1,
+  "sector": "Developer tool: cloud GPU for Claude Code",
+  "audience": "People who work with Claude Code and have a Google AI or Colab plan",
+  "attributes": [
+    "distant",
+    "quick",
+    "exact"
+  ],
+  "competitors": [
+    "Modal",
+    "RunPod",
+    "Replicate"
+  ],
+  "axes": [],
+  "copy": {
+    "sentence": {
+      "en": "Your computer stays free. The file comes back.",
+      "es": "Tu equipo queda libre. El archivo vuelve."
+    },
+    "nav": [
+      "How it works",
+      "Install",
+      "Limits"
+    ],
+    "cta": "Copy the line"
+  }
+}

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Telstar</title>
+<meta name="description" content="A Google Colab GPU for every Claude Code project. One line to install; the finished file comes back.">
+<link rel="canonical" href="https://eyver.top/telstar/">
+<meta property="og:title" content="Telstar"><meta property="og:type" content="website"><meta property="og:url" content="https://eyver.top/telstar/">
+<meta property="og:description" content="A Google Colab GPU for every Claude Code project. One line to install; the finished file comes back.">
+<meta property="og:image" content="https://eyver.top/telstar/og.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/saira.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+document.documentElement.lang = (() => { try { return localStorage.telstarLang; } catch {} })() || (/^es/i.test(navigator.language) ? 'es' : 'en');
+</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<section class="hero">
+  <canvas aria-hidden="true"></canvas>
+  <header>
+    <a class="logo" href="#" aria-label="Telstar"><img src="logo-dark.svg" alt="telstar" width="184" height="72"></a>
+    <nav><a href="#how" data-en="How it works" data-es="Cómo funciona"></a><a href="#limits" data-en="Limits" data-es="Límites"></a><a href="https://github.com/eyverop/telstar">GitHub</a>
+      <button id="lang" type="button"></button></nav>
+  </header>
+  <div class="lead">
+    <h1 data-en="Up, and back." data-es="Sube y vuelve."></h1>
+    <p data-en="Claude Code sends the heavy work to a Google GPU and brings you the finished file. Your computer stays free." data-es="Claude Code manda el trabajo pesado a una GPU de Google y te trae el archivo terminado. Tu equipo queda libre."></p>
+    <button class="line" type="button" id="copy"><code>npx -y github:eyverop/telstar install</code><span aria-live="polite" id="said"></span></button>
+    <p class="small" data-en="One line, for every project. It uses your own Google account with Colab." data-es="Una línea, para todos tus proyectos. Usa tu propia cuenta de Google con Colab."></p>
+  </div>
+</section>
+
+<main>
+<section id="how">
+  <h2 data-en="You ask for it as always" data-es="Lo pides como siempre"></h2>
+  <div class="talk">
+    <p class="you" data-en="Render the launch video, and the Spanish one too." data-es="Renderiza el video de lanzamiento, y también el que va en inglés."></p>
+    <pre><span>&gt;</span> telstar render launch.html launch.mp4
+300 frames, 10 s of video
+<b>9.7 s on the GPU machine</b>
+ok launch.mp4</pre>
+  </div>
+  <ol>
+    <li><h3 data-en="It goes up" data-es="Sube"></h3><p data-en="Telstar finds the files the job needs, packs them and asks Colab for a machine. If one is already on, it uses that one." data-es="Telstar encuentra los archivos que necesita el trabajo, los empaqueta y le pide una máquina a Colab. Si ya hay una encendida, usa esa."></p></li>
+    <li><h3 data-en="It works there" data-es="Trabaja allá"></h3><p data-en="HTML videos to MP4, Blender, ffmpeg, Python with CUDA, transcription, models. What is missing gets installed." data-es="Videos de HTML a MP4, Blender, ffmpeg, Python con CUDA, transcripción, modelos. Lo que falte se instala."></p></li>
+    <li><h3 data-en="It comes back" data-es="Vuelve"></h3><p data-en="The file is checked byte by byte and saved in your project. The machine turns itself off after four idle minutes." data-es="El archivo se comprueba byte a byte y queda en tu proyecto. La máquina se apaga sola tras cuatro minutos sin uso."></p></li>
+  </ol>
+</section>
+
+<section class="blue">
+  <h2 data-en="What it took" data-es="Lo que tardó"></h2>
+  <p data-en="The same 10-second video, 1080×1350 at 30 frames a second. Measured on 25 December 2026." data-es="El mismo video de 10 segundos, 1080×1350 a 30 cuadros por segundo. Medido el 25 de diciembre de 2026."></p>
+  <dl>
+    <div><dt>27 s</dt><dd data-en="from the order to the file on disk, with a machine already on (L4)" data-es="desde la orden hasta el archivo en el disco, con una máquina ya encendida (L4)"></dd></div>
+    <div><dt>2 min 5 s</dt><dd data-en="the same, turning the machine on first" data-es="lo mismo, encendiendo antes la máquina"></dd></div>
+    <div><dt data-en="9.7 s" data-es="9,7 s"></dt><dd data-en="of that, drawing the 300 frames" data-es="de ese tiempo, dibujando los 300 cuadros"></dd></div>
+  </dl>
+</section>
+
+<section id="film">
+  <video controls preload="none" playsinline width="1920" height="1080"></video>
+</section>
+
+<section id="limits">
+  <h2 data-en="Before you install" data-es="Antes de instalar"></h2>
+  <ul>
+    <li data-en="You need Claude Code, Node 22 or newer, Git, and a Google account that can use Colab. GPUs such as the L4 come with a paid Colab plan or compute units." data-es="Necesitas Claude Code, Node 22 o más nuevo, Git y una cuenta de Google que pueda usar Colab. Las GPU como la L4 piden un plan de Colab de pago o unidades de cómputo."></li>
+    <li data-en="Compute units are spent while a machine is on, and Google does not always have one free. Telstar then tries a T4." data-es="Las unidades de cómputo se gastan mientras la máquina está encendida, y Google no siempre tiene una libre. Entonces Telstar prueba con una T4."></li>
+    <li data-en="What the job needs is uploaded to a Google machine. Git history, node_modules and .env files are left out; keep keys and client data out of the folder too." data-es="Lo que necesita el trabajo se sube a una máquina de Google. El historial de Git, node_modules y los archivos .env no viajan; deja también fuera de la carpeta las claves y los datos de clientes."></li>
+    <li data-en="Without a Google session nothing breaks: Claude does the job on your computer." data-es="Sin sesión de Google nada se rompe: Claude hace el trabajo en tu equipo."></li>
+  </ul>
+</section>
+
+<section class="name">
+  <h2 data-en="1962" data-es="1962"></h2>
+  <p data-en="Telstar 1 relayed the first live television across the Atlantic. The picture went up from one continent and came down on the other. This one does it with your files." data-es="El Telstar 1 retransmitió la primera televisión en directo a través del Atlántico. La imagen subía desde un continente y bajaba en el otro. Este lo hace con tus archivos."></p>
+</section>
+</main>
+
+<footer>
+  <img src="logo-dark.svg" alt="telstar" width="184" height="72">
+  <p><span data-en="MIT licence. Made by" data-es="Licencia MIT. Hecho por"></span> <a href="https://eyver.top/">eyverop</a>. <span data-en="An independent project, not affiliated with Google, Anthropic or the satellite’s makers. It drives the official Colab CLI." data-es="Proyecto independiente, sin relación con Google, Anthropic ni los creadores del satélite. Maneja la CLI oficial de Colab."></span></p>
+</footer>
+<script src="satellite.js"></script>
+<script src="page.js"></script>
+</body>
+</html>

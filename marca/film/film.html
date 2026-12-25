@@ -1,0 +1,93 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Telstar</title>
+<!-- One page, one film: render(t) draws second t. ?lang=en|es. Rendered with telstar itself. -->
+<style>
+@font-face{font-family:Saira;src:url(../fonts/saira.woff2);font-weight:100 900;font-stretch:50% 125%}
+@font-face{font-family:Plex;src:url(../fonts/plex-sans.woff2);font-weight:400 700}
+@font-face{font-family:Mono;src:url(../fonts/plex-mono.woff2)}
+*{margin:0;box-sizing:border-box}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#0b0f2b;color:#f2f3f5;font-family:Plex}
+canvas,.a{position:absolute;left:0;top:0}
+canvas{width:1920px;height:1080px}
+.h{font:600 118px/1.02 Saira;font-stretch:125%;letter-spacing:-.035em;white-space:pre}
+.h i{display:inline-block;font-style:normal;white-space:pre}
+.m{font:400 30px/1.6 Mono;white-space:pre}
+#light{inset:0;width:1920px;height:1080px;background:#e3e6e6;color:#1b1c1f}
+#card{width:560px;height:350px;left:1180px;top:365px;border-radius:26px;background:#1c2bb8;overflow:hidden;transform-origin:50% 50%}
+#term{width:1500px;height:270px;left:210px;top:500px;border-radius:26px;background:#0b0f2b;color:#f2f3f5;padding:52px 60px}
+.amber{color:#ffb000}
+</style>
+<canvas width="1920" height="1080"></canvas>
+<div class="a" id="light"></div>
+<div class="a h" id="h1" style="left:140px;top:404px;color:#1b1c1f"></div>
+<div class="a" id="card"><svg width="560" height="350" viewBox="0 0 560 350"><path id="arc" d="M60 270C160 60 400 60 500 270" fill="none" stroke="#7fa0fb" stroke-width="5" stroke-linecap="round" pathLength="1" stroke-dasharray="1 1"/><circle id="dot" r="17" fill="#ffb000"/></svg></div>
+<div class="a m" id="name" style="left:1180px;top:738px;color:#545558"></div>
+<div class="a h" id="h2" style="left:120px;top:110px"></div>
+<div class="a h" id="h3" style="left:120px;top:110px;font-size:92px"></div>
+<div class="a m" id="log" style="left:124px;top:352px;color:#cddcfe"></div>
+<div class="a h" id="h4" style="left:120px;top:110px"></div>
+<div class="a h" id="h5" style="left:210px;top:200px;color:#1b1c1f"></div>
+<div class="a" id="term"><div class="m" id="cmd" style="font-size:37px"></div></div>
+<div class="a m" id="need" style="left:214px;top:812px;color:#545558;font-family:Plex;font-size:32px"></div>
+<img class="a" id="logo" src="../logo/full-color.svg" alt="">
+<div class="a m" id="url" style="left:0;width:1920px;text-align:center;top:690px;color:#545558;font-size:38px"></div>
+<script src="satellite.js"></script>
+<script>
+const lang = new URLSearchParams(location.search).get('lang') === 'es' ? 'es' : 'en';
+const T = {
+  en: { h1: 'Too heavy\nfor this\ncomputer.', h2: 'It goes up.', h3: 'A Google GPU\ndoes the work.', h4: 'It comes back.', h5: 'One line.\nEvery project.', need: 'For Claude Code. Runs on your own Google Colab account.',
+        log: ['> telstar render launch.html launch.mp4', '300 frames, 10 s of video', '9.7 s on the GPU machine'] },
+  es: { h1: 'Demasiado\npara este\nequipo.', h2: 'Sube.', h3: 'Una GPU de Google\nhace el trabajo.', h4: 'Y vuelve.', h5: 'Una línea.\nTodos tus proyectos.', need: 'Para Claude Code. Usa tu propia cuenta de Google Colab.',
+        log: ['> telstar render launch.html launch.mp4', '300 frames, 10 s of video', '9.7 s on the GPU machine'] },
+}[lang];
+const $ = (id) => document.getElementById(id), CMD = 'npx -y github:eyverop/telstar install';
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), k = (t, a, d) => clamp((t - a) / d);
+const out = (x) => 1 - (1 - x) ** 4, io = (x) => x < .5 ? 8 * x ** 4 : 1 - (-2 * x + 2) ** 4 / 2, inn = (x) => x ** 3, mix = (a, b, x) => a + (b - a) * x;
+const heads = ['h1', 'h2', 'h3', 'h4', 'h5'].map((id) => { const n = $(id); n.textContent = ''; const w = [];
+  T[id].split('\n').forEach((line, i) => { if (i) n.append('\n'); line.split(/(?<= )/).forEach((s) => { const e = document.createElement('i'); e.textContent = s; n.append(e); w.push(e); }); }); return [id, w]; });
+// words rise one after another, and leave together
+function head(id, t, a, b) {
+  const [, w] = heads.find((h) => h[0] === id), o = 1 - k(t, b, .3);
+  $(id).style.visibility = t < a || o <= 0 ? 'hidden' : '';
+  w.forEach((e, i) => { const q = out(k(t, a + i * .07, .75)); e.style.cssText = `opacity:${q * o};transform:translateY(${(1 - q) * 46 - inn(1 - o) * 30}px)`; });
+}
+const show = (id, o, extra = '') => { const s = $(id).style; s.opacity = o; s.visibility = o <= 0 ? 'hidden' : ''; if (extra) s.transform = extra; };
+const sat = createSatellite(document.querySelector('canvas'));
+window.duration = 20;
+window.ready = Promise.all([document.fonts.load('600 40px Saira'), document.fonts.load('400 40px Plex'), document.fonts.load('400 40px Mono'), $('logo').decode()]).then(() => document.fonts.ready);
+// 0 the job · 2.6 goes up · 6 the work · 11 comes back · 14 one line · 17.6 the mark
+window.render = (t) => {
+  const day = t < 5 ? 1 - io(k(t, 2.55, .75)) : io(k(t, 13.45, .75));
+  // camera: x, y, radius of the ball in screen heights
+  const A = [.36, .16, .27], B = [.66, -.30, .80], C = [.34, .14, .27], g = io(k(t, 5.5, 1.5)), h = io(k(t, 10.1, 1.4)), rise = out(k(t, 2.7, 2));
+  const cam = A.map((v, i) => mix(mix(v, B[i], g), C[i], h)); cam[1] += (1 - rise) * -.55 + .012 * Math.sin(t * .9);
+  const lit = t < 4.3 ? 0 : 1.05 * clamp((t - 4.7) / 5.3), dim = 1 - io(k(t, 11, 1.6));
+  if (day < 1) sat.draw({ cam, spin: -t * .17 - .9, lit: lit * dim, beamUp: t > 3.1 ? k(t, 3.1, 2.2) * 2 : 0, beamDown: t > 10.9 ? k(t, 10.9, 2.4) * 2 : 0, earth: 1 - .35 * g * (1 - h), stars: t * .9 });
+  // the job: a card that is drawn in jerks, then shrinks into one lit window and leaves
+  head('h1', t, .15, 2.45);
+  const go = io(k(t, 2.05, .55)), fly = inn(k(t, 2.5, .55)), back = out(k(t, 12.35, .75)), end = io(k(t, 13.6, .5));
+  const p = t < 5 ? Math.floor(clamp(t / 6) * 9) / 9 : k(t, 12.6, 1.1);         // it stutters here, and is smooth when it returns
+  const u = p, x = (1 - u) ** 3 * 60 + 3 * (1 - u) ** 2 * u * 160 + 3 * (1 - u) * u * u * 400 + u ** 3 * 500, y = (1 - u) ** 3 * 270 + 3 * (1 - u) ** 2 * u * 60 + 3 * (1 - u) * u * u * 60 + u ** 3 * 270;
+  $('dot').setAttribute('cx', x); $('dot').setAttribute('cy', y); $('arc').style.strokeDashoffset = 1 - u;
+  if (t < 5) { const s = mix(1, .15, go);
+    show('card', t < 3.06 ? out(k(t, .1, .6)) : 0, `translate(${-fly * 260}px,${(1 - out(k(t, .1, .6))) * 60 - fly * 900}px) scale(${s},${mix(1, .24, go)})`);
+    $('card').style.background = go > .5 ? '#ffb000' : '#1c2bb8'; $('arc').style.opacity = $('dot').style.opacity = 1 - k(t, 2.1, .2);
+    $('name').textContent = 'launch.html'; $('name').style.color = '#545558'; show('name', out(k(t, .5, .5)) * (1 - k(t, 2, .2)), 'none');
+  } else { show('card', back * (1 - end), `translate(${mix(420, -30, back)}px,${mix(480, 45, back) - end * 40}px) scale(${mix(.15, 1.25, back)})`);
+    $('card').style.background = '#1c2bb8'; $('arc').style.opacity = $('dot').style.opacity = 1; $('name').textContent = 'launch.mp4'; $('name').style.color = '#f2f3f5'; show('name', back * (1 - end), 'translate(-100px,92px)'); }
+  show('light', day > 0 ? 1 : 0, `translateY(${(1 - day) * 1080}px)`); // we climb away from the ground, and land on it again
+  head('h2', t, 3.4, 5.5); head('h3', t, 6.6, 10.2); head('h4', t, 11.3, 13.3);
+  const L = T.log.map((s, i) => { const q = k(t, 7.3 + i * .95, i ? .01 : .7); return i ? (q >= 1 ? s : '') : s.slice(0, Math.round(s.length * q)); });
+  $('log').innerHTML = `${L[0].replace('>', '&gt;')}\n${L[1]}\n<span class="amber">${L[2]}</span>`; show('log', 1 - k(t, 10.2, .3)); if (t < 7.2) show('log', 0);
+  // one line
+  head('h5', t, 14.05, 17.35);
+  const q = out(k(t, 14.4, .7)), z = 1 - k(t, 17.35, .3);
+  show('term', q * z, `translateY(${(1 - q) * 60}px)`);
+  const n = Math.round(CMD.length * k(t, 14.9, 1.35)); $('cmd').innerHTML = `<span class="amber">$</span> ${CMD.slice(0, n)}<span style="opacity:${t * 2.2 % 1 < .6 || n < CMD.length ? 1 : 0}">▌</span>\n<span style="color:#aac2fe;opacity:${k(t, 16.5, .2)}">Ready. Open Claude Code in any project.</span>`;
+  $('need').textContent = T.need; show('need', out(k(t, 15.6, .6)) * z);
+  // the mark
+  const w = out(k(t, 17.6, .9)), im = $('logo'); im.style.height = '430px'; im.style.left = '50%'; im.style.top = '250px'; show('logo', w, `translate(-50%,${(1 - w) * 40}px)`);
+  $('url').textContent = 'eyver.top/telstar'; show('url', out(k(t, 18.1, .7)));
+};
+</script>

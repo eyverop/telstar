@@ -1,0 +1,13 @@
+{
+  "name": "telstar",
+  "version": "1.0.0",
+  "description": "Send heavy work from Claude Code to a Google Colab GPU and get the file back",
+  "type": "module",
+  "bin": { "telstar": "telstar.mjs" },
+  "engines": { "node": ">=22" },
+  "files": ["telstar.mjs", "local.py", "remote.py", "engine", "examples", "SKILL.md", "LICENSE"],
+  "scripts": { "test": "node telstar.mjs test" },
+  "repository": "github:eyverop/telstar",
+  "homepage": "https://eyver.top/telstar/",
+  "license": "MIT"
+}

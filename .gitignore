@@ -1,0 +1,12 @@
+node_modules/
+graphify-out/
+*.log
+.env*
+.cache/
+board.*
+review.png
+logo-sheet.png
+table.md
+/brand-identity/telstar/kit/
+/brand-identity/telstar/sets/
+__pycache__/

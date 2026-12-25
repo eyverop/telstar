@@ -1,0 +1,26 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Hello, Telstar</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0b0d12; overflow: hidden }
+  canvas { width: 100vw; height: 100vh; display: block }
+</style>
+<canvas></canvas>
+<script>
+  // A video for Telstar is a page with two things: how long it lasts and how to draw the second t.
+  window.duration = 4;
+  const c = document.querySelector('canvas');
+  c.width = innerWidth * devicePixelRatio; c.height = innerHeight * devicePixelRatio;
+  const g = c.getContext('2d'), w = c.width, h = c.height, u = h / 100;
+  window.render = (t) => {
+    g.fillStyle = '#0b0d12'; g.fillRect(0, 0, w, h);
+    g.strokeStyle = '#2b303b'; g.lineWidth = u * .3;
+    g.beginPath(); g.ellipse(w / 2, h * 1.35, w * .62, h * .8, 0, 0, 7); g.stroke();
+    const a = Math.PI * (1.12 + .76 * t / duration);
+    const x = w / 2 + Math.cos(a) * w * .42, y = h * .92 + Math.sin(a) * h * .62;
+    g.fillStyle = '#f4f1ea'; g.beginPath(); g.arc(x, y, u * 5, 0, 7); g.fill();
+    g.font = `600 ${u * 11}px system-ui, sans-serif`; g.textAlign = 'center';
+    g.globalAlpha = Math.min(1, Math.max(0, (t - 1) * 1.5));
+    g.fillText('Hello from the GPU', w / 2, h * .62); g.globalAlpha = 1;
+  };
+</script>

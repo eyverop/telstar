@@ -1,0 +1,135 @@
+{
+ "schema": "brand-identity/sets@1",
+ "sets": [
+  {
+   "identity": {
+    "set": {
+     "id": "A",
+     "name": "Belt",
+     "recommended": true,
+     "mechanism": "Telstar 1 was a sphere of solar cells with a belt of small windows where the signal came in and went out: the mark is that belt, the colour is the cells and the wide, rounded-square type is the shape of those windows.",
+     "expression_move": "A whole field of solar-cell blue with the sphere resting on it.",
+     "differs_by": "Modal, RunPod and Replicate sign with green, violet and black-and-white abstractions; this is one recognisable object from 1962, on aluminium grey and cell blue."
+    },
+    "axes": {
+     "warm_cool": 1,
+     "classic_contemporary": -1,
+     "quiet_loud": 0
+    },
+    "type": {
+     "pairing_mode": "contrast",
+     "display": {
+      "family": "Saira",
+      "source": "google",
+      "license": "OFL-1.1",
+      "weights": [
+       600
+      ],
+      "location": {
+       "wdth": 125,
+       "wght": 600
+      }
+     },
+     "text": {
+      "family": "IBM Plex Sans",
+      "source": "google",
+      "license": "OFL-1.1",
+      "weights": [
+       400,
+       600
+      ],
+      "location": {
+       "wdth": 100,
+       "wght": 400
+      }
+     }
+    },
+    "logo": {
+     "type": "symbol+wordmark",
+     "concept": "A sphere cut by a tilted belt with five windows, narrower towards the edge as on a turning ball.",
+     "symbol": "logo/symbol.svg",
+     "wordmark": {
+      "text": "Telstar",
+      "case": "lower",
+      "tracking": -20
+     },
+     "colors": {},
+     "tags": [
+      "abstract-geometric"
+     ],
+     "defect": null,
+     "lockup": {
+      "symbol_scale": 1.6
+     },
+     "misuse": [
+      {
+       "do": "stretch"
+      },
+      {
+       "do": "recolour"
+      },
+      {
+       "do": "effects"
+      },
+      {
+       "do": "low-contrast"
+      },
+      {
+       "svg": "logo/misuse-1.svg",
+       "label": "Do not close the windows"
+      },
+      {
+       "svg": "logo/misuse-2.svg",
+       "label": "Do not level the belt"
+      }
+     ]
+    },
+    "card": {
+     "ground": "light"
+    },
+    "palette_build": {
+     "strategy": "mono",
+     "light_bg": "#e3e6e6",
+     "dark_bg": "#0b0f2b",
+     "neutral_chroma": 0.006,
+     "extra": [
+      "#ffb000:Signal:the one thing that is moving"
+     ]
+    },
+    "defaults_used": [],
+    "rationale": [
+     {
+      "claim": "The windows sliding along the belt are the progress indicator: the satellite kept steady by spinning.",
+      "evidence": "judgement"
+     }
+    ]
+   },
+   "palette": {
+    "schema": "brand-identity/palette@1",
+    "name": "Cells",
+    "direction": "Solar-cell blue on aluminium, with one amber signal.",
+    "brand": [
+     {
+      "id": "brand-1",
+      "hex": "#1c2bb8"
+     },
+     {
+      "id": "brand-2",
+      "hex": "#e3e6e6"
+     },
+     {
+      "id": "brand-3",
+      "hex": "#ffb000"
+     }
+    ]
+   },
+   "symbol_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path id=\"dome-1\" d=\"M4.26 54.87A46 46 0 0 1 89.87 27.06Z\" data-color=\"primary\"/><path id=\"dome-2\" d=\"M10.13 72.94A46 46 0 0 0 95.74 45.13Z\" data-color=\"primary\"/><path id=\"port-1\" d=\"M7.35 58.18L14.37 55.90L17.71 66.17L10.69 68.45Z\" data-color=\"primary\"/><path id=\"port-2\" d=\"M20.06 54.05L32.89 49.88L36.23 60.15L23.40 64.32Z\" data-color=\"primary\"/><path id=\"port-3\" d=\"M40.85 47.30L55.81 42.43L59.15 52.70L44.19 57.57Z\" data-color=\"primary\"/><path id=\"port-4\" d=\"M63.77 39.85L76.60 35.68L79.94 45.95L67.11 50.12Z\" data-color=\"primary\"/><path id=\"port-5\" d=\"M82.29 33.83L89.31 31.55L92.65 41.82L85.63 44.10Z\" data-color=\"primary\"/></svg>",
+   "symbol_small_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path id=\"dome-1\" d=\"M2.03 48.24A48 48 0 0 1 87.77 20.38Z\" data-color=\"primary\"/><path id=\"dome-2\" d=\"M12.23 79.62A48 48 0 0 0 97.97 51.76Z\" data-color=\"primary\"/><path id=\"port-1\" d=\"M11.15 54.21L27.82 48.80L32.76 64.01L16.09 69.43Z\" data-color=\"primary\"/><path id=\"port-2\" d=\"M36.65 45.93L58.41 38.86L63.35 54.07L41.59 61.14Z\" data-color=\"primary\"/><path id=\"port-3\" d=\"M67.24 35.99L83.91 30.57L88.85 45.79L72.18 51.20Z\" data-color=\"primary\"/></svg>",
+   "app_icon_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><rect id=\"tile\" width=\"100\" height=\"100\" rx=\"22\" data-color=\"brand-1\"/><path id=\"i1\" d=\"M19.75 52.54A30.36 30.36 0 0 1 75.97 34.28Z\" data-color=\"brand-2\"/><path id=\"i2\" d=\"M24.03 65.72A30.36 30.36 0 0 0 80.25 47.46Z\" data-color=\"brand-2\"/><path id=\"ip0\" d=\"M22.98 54.89L28.23 53.19L30.51 60.22L25.26 61.92Z\" data-color=\"brand-3\"/><path id=\"ip1\" d=\"M31.54 52.11L39.83 49.42L42.12 56.45L33.83 59.14Z\" data-color=\"brand-3\"/><path id=\"ip2\" d=\"M44.16 48.01L53.55 44.96L55.84 51.99L46.45 55.04Z\" data-color=\"brand-3\"/><path id=\"ip3\" d=\"M57.88 43.55L66.17 40.86L68.46 47.89L60.17 50.58Z\" data-color=\"brand-3\"/><path id=\"ip4\" d=\"M69.49 39.78L74.74 38.08L77.02 45.11L71.77 46.81Z\" data-color=\"brand-3\"/></svg>",
+   "misuse_svgs": {
+    "misuse-1": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path id=\"dome-1\" d=\"M4.26 54.87A46 46 0 0 1 89.87 27.06Z\" data-color=\"primary\"/><path id=\"dome-2\" d=\"M10.13 72.94A46 46 0 0 0 95.74 45.13Z\" data-color=\"primary\"/></svg>",
+    "misuse-2": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path id=\"dome-1\" d=\"M4.99 40.50A46 46 0 0 1 95.01 40.50Z\" data-color=\"primary\"/><path id=\"dome-2\" d=\"M4.99 59.50A46 46 0 0 0 95.01 59.50Z\" data-color=\"primary\"/><path id=\"port-1\" d=\"M6.91 44.60L14.30 44.60L14.30 55.40L6.91 55.40Z\" data-color=\"primary\"/><path id=\"port-2\" d=\"M20.27 44.60L33.76 44.60L33.76 55.40L20.27 55.40Z\" data-color=\"primary\"/><path id=\"port-3\" d=\"M42.13 44.60L57.87 44.60L57.87 55.40L42.13 55.40Z\" data-color=\"primary\"/><path id=\"port-4\" d=\"M66.24 44.60L79.73 44.60L79.73 55.40L66.24 55.40Z\" data-color=\"primary\"/><path id=\"port-5\" d=\"M85.70 44.60L93.09 44.60L93.09 55.40L85.70 55.40Z\" data-color=\"primary\"/></svg>"
+   }
+  }
+ ]
+}

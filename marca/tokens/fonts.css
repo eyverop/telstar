@@ -1,0 +1,10 @@
+:root {
+  --font-display: "Saira", sans-serif;
+  --font-display-weight: 600;
+  --font-display-tracking: 0.000em;
+  --font-display-variation: "wdth" 125;
+  --font-text: "IBM Plex Sans", sans-serif;
+  --font-text-weight: 400;
+  --font-text-tracking: 0.000em;
+  --font-text-variation: "wdth" 100;
+}

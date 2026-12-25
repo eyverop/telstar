@@ -1,0 +1,14 @@
+* text=auto eol=lf
+*.png binary
+*.webp binary
+*.mp4 binary
+*.pdf binary
+*.woff2 binary
+
+# What `npx github:eyverop/telstar` does not need: GitHub leaves it out of the package it serves
+/.github export-ignore
+/brand-identity export-ignore
+/docs export-ignore
+/marca export-ignore
+/README-ES.md export-ignore
+/README-ZH.md export-ignore
