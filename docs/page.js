@@ -15,6 +15,15 @@ $('#copy').onclick = async () => {
   catch { getSelection().selectAllChildren(code); } // no permission: leave it selected
   clearTimeout(back); back = setTimeout(() => { $('#said').textContent = words[root.lang].copy; }, 1800);
 };
+// Sections live at clean paths (/telstar/how), never at #how. how.html and limits.html send a direct visit here.
+const go = (id) => { const to = id && document.getElementById(id); if (to) { to.scrollIntoView(); to.focus({ preventScroll: true }); } else scrollTo(0, 0); };
+for (const a of document.querySelectorAll('a[href="./"],a[href="how"],a[href="limits"]')) a.onclick = (e) => {
+  if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return; // new tab or window: let the browser do it
+  e.preventDefault(); const to = a.href; if (to !== location.href) history.pushState(null, '', to); go(to.split('/').pop());
+};
+let route = location.hash.slice(1);
+try { route = sessionStorage.telstarRoute || route; sessionStorage.removeItem('telstarRoute'); } catch {}
+if (['how', 'limits'].includes(route)) { history.replaceState(null, '', route); go(route); }
 // The satellite: windows light up one by one, the way a job advances. It rests when it is not on screen.
 const canvas = $('canvas'), sat = createSatellite(canvas), still = matchMedia('(prefers-reduced-motion:reduce)');
 if (sat) {
