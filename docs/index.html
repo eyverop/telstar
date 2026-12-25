@@ -20,8 +20,8 @@ document.documentElement.lang = (() => { try { return localStorage.telstarLang; 
 <section class="hero">
   <canvas aria-hidden="true"></canvas>
   <header>
-    <a class="logo" href="#" aria-label="Telstar"><img src="logo-dark.svg" alt="telstar" width="184" height="72"></a>
-    <nav><a href="#how" data-en="How it works" data-es="Cómo funciona"></a><a href="#limits" data-en="Limits" data-es="Límites"></a><a href="https://github.com/eyverop/telstar">GitHub</a>
+    <a class="logo" href="./" aria-label="Telstar"><img src="logo-dark.svg" alt="telstar" width="184" height="72"></a>
+    <nav><a href="how" data-en="How it works" data-es="Cómo funciona"></a><a href="limits" data-en="Limits" data-es="Límites"></a><a href="https://github.com/eyverop/telstar">GitHub</a>
       <button id="lang" type="button"></button></nav>
   </header>
   <div class="lead">
@@ -33,7 +33,7 @@ document.documentElement.lang = (() => { try { return localStorage.telstarLang; 
 </section>
 
 <main>
-<section id="how">
+<section id="how" tabindex="-1">
   <h2 data-en="You ask for it as always" data-es="Lo pides como siempre"></h2>
   <div class="talk">
     <p class="you" data-en="Render the launch video, and the Spanish one too." data-es="Renderiza el video de lanzamiento, y también el que va en inglés."></p>
@@ -63,7 +63,7 @@ ok launch.mp4</pre>
   <video controls preload="none" playsinline width="1920" height="1080"></video>
 </section>
 
-<section id="limits">
+<section id="limits" tabindex="-1">
   <h2 data-en="Before you install" data-es="Antes de instalar"></h2>
   <ul>
     <li data-en="You need Claude Code, Node 22 or newer, Git, and a Google account that can use Colab. GPUs such as the L4 come with a paid Colab plan or compute units." data-es="Necesitas Claude Code, Node 22 o más nuevo, Git y una cuenta de Google que pueda usar Colab. Las GPU como la L4 piden un plan de Colab de pago o unidades de cómputo."></li>
