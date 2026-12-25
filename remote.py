@@ -74,11 +74,21 @@ def _boot(tools):
         threading.Thread(target=_needs, args=(tools,), daemon=True).start()
 
 
+def _end(d, text):
+    with open(d + ".end", "w") as f:
+        f.write(text)
+
+
 def _job(p):
     _boot([])
     _telstar["active"] += 1
     d = f"/content/{p['id']}"
     try:
+        if os.path.exists(d + ".end"):  # the connection dropped and this is the second call: tell how the first one ended
+            with open(d + ".end") as f:
+                said = f.read()
+            print(said) if said.startswith("TELSTAR") or not said else sys.exit(said)
+            return
         os.makedirs(d)
         if p["package"]:
             subprocess.run(["tar", "-xzf", d + ".tgz", "-C", d], check=True)
@@ -92,6 +102,7 @@ def _job(p):
         for line in r.stdout:
             print(line, end="", flush=True)
         if r.wait():
+            _end(d, f"The command ended with code {r.returncode}")
             sys.exit(f"The command ended with code {r.returncode}")
         print(f"{time.time() - t:.1f} s on the GPU machine")
         if p["get"]:
@@ -101,7 +112,10 @@ def _job(p):
             with open(out, "rb") as f:
                 digest = hashlib.file_digest(f, "sha256").hexdigest()
             os.replace(out, d + ".out")
+            _end(d, f"TELSTAR {os.path.getsize(d + '.out')} {digest}")
             print("TELSTAR", os.path.getsize(d + ".out"), digest)
+        else:
+            _end(d, "")
     finally:
         shutil.rmtree(d, ignore_errors=True)
         _telstar["active"] -= 1

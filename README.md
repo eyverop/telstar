@@ -5,7 +5,7 @@
 <p align="center">
   <b>Up, and back.</b><br>
   <i>A Google Colab GPU for every Claude Code project.</i><br>
-  <sub>Version 1.0.0 · <a href="https://eyver.top/telstar/">Website</a></sub>
+  <sub>Version 1.1.0 · <a href="https://eyver.top/telstar/">Website</a></sub>
 </p>
 
 <p align="center">
@@ -33,7 +33,7 @@ That line installs the official Colab CLI (and `uv`, if it is missing), adds the
 On a slow npm, or without Git, this one does the same and fetches the package in about 4 seconds instead of 16 to 25. It is tied to one version:
 
 ```sh
-npx -y https://codeload.github.com/eyverop/telstar/tar.gz/v1.0.0 install
+npx -y https://codeload.github.com/eyverop/telstar/tar.gz/v1.1.0 install
 ```
 
 You need [Claude Code](https://claude.com/claude-code), Node 22 or newer, Git, and a Google account that can use [Colab](https://colab.research.google.com/). Run the same line again to update.
@@ -84,7 +84,7 @@ There is a complete one in [examples/hello.html](examples/hello.html).
 
 1. **It goes up.** Telstar opens the page once to see which files it uses, and packs only those. At the same time it asks Colab for a machine: the one that is already on, else an L4, else a T4.
 2. **It works there.** Eight browsers share the frames and ffmpeg joins them. For `run`, your command runs in bash inside a copy of the folder. Blender installs itself if the command names it.
-3. **It comes back.** The file is downloaded, checked with SHA-256 and moved to its place in one step, so a cut connection never leaves half a file.
+3. **It comes back.** The file is downloaded, checked with SHA-256 and moved to its place in one step, so a cut connection never leaves half a file. If it drops while the job runs, Telstar picks the same job up again without repeating it.
 
 Everything on your side shares one Python process, because starting Python again for every step was slower than the render itself.
 
@@ -92,8 +92,8 @@ A machine turns itself off after 4 idle minutes, even if you close your computer
 
 ## Limits
 
-- **Plan and units.** GPUs such as the L4 need a paid Colab plan or compute units, and units are spent while a machine is on. A T4 with 8 cores cost 2.17 units an hour and a standard one 1.32 on the day it was measured.
-- **Availability.** Google does not always have an L4 free. Telstar then asks for a T4, and if there is none it says so and Claude does the job on your computer.
+- **Plan and units.** GPUs such as the L4 need a paid Colab plan or compute units, and units are spent while a machine is on. Google AI Plus includes 50 units a month and AI Pro 200, according to [Google](https://one.google.com/about/google-ai-plans/) on 25 December 2026. A T4 with 8 cores cost 2.17 units an hour and a standard one 1.32 on the day it was measured.
+- **Availability.** Google does not always have an L4 free. Telstar then asks for a T4, and if there is none it says so and Claude does the job on your computer. For models and heavy 3D, `--gpu best` starts at a G4 and an A100. Many accounts get one machine at a time.
 - **Privacy.** What the job needs is uploaded to a Google machine. `.git`, `node_modules` and `.env*` stay out, but other files with keys or client data do not: keep them out of the folder.
 - **Small jobs.** Anything that takes under half a minute on your computer is faster there.
 - **Cancelling.** If you stop a command, the job goes on in the cloud until it ends or you run `telstar stop`.
