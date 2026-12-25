@@ -30,6 +30,12 @@ npx -y github:eyverop/telstar install
 
 这一行会安装官方 Colab CLI（缺少 `uv` 时一并安装），把技能添加到 Claude Code 供所有项目使用，并打开 Google 登录。请用拥有 Colab 方案的账号登录。之后在任何项目里打开 Claude Code，直接让它渲染视频、Blender 场景或运行需要 CUDA 的 Python 脚本即可。
 
+如果 npm 较慢或没有安装 Git，可以用下面这一行，效果相同，获取安装包约需 4 秒，而不是 16 到 25 秒。它固定在一个版本：
+
+```sh
+npx -y https://codeload.github.com/eyverop/telstar/tar.gz/v1.0.0 install
+```
+
 需要 [Claude Code](https://claude.com/claude-code)、Node 22 或更新版本、Git，以及可以使用 [Colab](https://colab.research.google.com/) 的 Google 账号。再次运行同一行即可更新。
 
 如果有多个 Claude Code 配置，请设置 `CLAUDE_CONFIG_DIR`，并为每个配置各运行一次。

@@ -30,6 +30,12 @@ npx -y github:eyverop/telstar install
 
 Esa línea instala la CLI oficial de Colab (y `uv`, si falta), añade la skill a Claude Code para todos tus proyectos y abre el inicio de sesión de Google. Entra con la cuenta que tiene tu plan de Colab. Después abre Claude Code donde quieras y pide un video, una escena de Blender o un script de Python con CUDA.
 
+Si npm va lento o no tienes Git, esta hace lo mismo y trae el paquete en unos 4 segundos en vez de 16 a 25. Queda atada a una versión:
+
+```sh
+npx -y https://codeload.github.com/eyverop/telstar/tar.gz/v1.0.0 install
+```
+
 Necesitas [Claude Code](https://claude.com/claude-code), Node 22 o más nuevo, Git y una cuenta de Google que pueda usar [Colab](https://colab.research.google.com/). Para actualizar, ejecuta la misma línea otra vez.
 
 Si tienes varios perfiles de Claude Code, define `CLAUDE_CONFIG_DIR` y ejecútala una vez para cada uno.
