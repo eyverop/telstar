@@ -25,9 +25,7 @@ T stop          # turn them off now
 
 The page sets `window.duration` (seconds) and `window.render = (t) => …`, which draws second `t` with no CSS animations or timers, and may expose a `ready` promise. `DUR`, `TOTAL`, `renderAt` and `listo` also work. See [examples/hello.html](examples/hello.html).
 
-`--fps 30` · `--crf 20` · `--scale 2` (4K from a 1080p page) · `--alpha` (ProRes 4444 `.mov`) · `--audio a.mp3` · `--lang es` and `--variant b` (reach the page in its URL) · `--cuts 3,8.5` (keyframes) · `--fast` · `--shots` (see below) · `--with a,b` (files the page asks for later, which are not found on their own).
-
-When a single canvas fills the page, it hands over each frame itself instead of going through a screenshot. Telstar checks first that both give the same picture, and any other page uses screenshots as before. `--shots` forces them.
+`--fps 30` · `--crf 20` · `--scale 2` (4K from a 1080p page) · `--alpha` (ProRes 4444 `.mov`) · `--audio a.mp3` · `--lang es` and `--variant b` (reach the page in its URL) · `--cuts 3,8.5` (keyframes) · `--fast` · `--with a,b` (files the page asks for later, which are not found on their own).
 
 ## `run`
 

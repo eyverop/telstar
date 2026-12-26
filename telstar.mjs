@@ -9,7 +9,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const HELP = `telstar install                       set everything up: Colab CLI, Claude Code skill and Google sign-in
 telstar render page.html out.mp4      draw an HTML video on the GPU
         [--size 1920x1080] [--fps 30] [--crf 20] [--scale 2] [--alpha] [--audio a.mp3] [--lang en]
-        [--variant b] [--cuts 3,8.5] [--fast] [--shots] [--with extra1,extra2]
+        [--variant b] [--cuts 3,8.5] [--fast] [--with extra1,extra2]
 telstar run "command" [--dir folder] [--get result] [--to file]
                                       run anything there: Blender, ffmpeg, Python, a model
 telstar status                        machines that are on, and compute units left
@@ -249,15 +249,6 @@ async function test() {
   mkdirSync(join(dir, 'far'));
   writeFileSync(join(dir, 'far', 'sound.wav'), 'x');
   pack(join(dir, 'p.tgz'), dir + sep, [join(dir, 'p.html')], [join(dir, 'far', 'sound.wav')]);
-  // Only a canvas that is all there is to see may skip the screenshots
-  if (!spawnSync('ffmpeg', ['-version']).error) {
-    const page = (extra) => `<style>body{margin:0}canvas{display:block}p{position:absolute;top:0}</style><canvas width="320" height="240"></canvas>${extra}<script>duration = 1; const g = document.querySelector('canvas').getContext('2d'); render = (t) => { g.fillStyle = '#c33'; g.fillRect(0, 0, 320, 240); g.fillStyle = '#fff'; g.fillRect(t * 200, 90, 60, 60); };</script>`;
-    for (const [extra, how] of [['', 'from the canvas'], ['<p>text on top</p>', 'from screenshots']]) {
-      writeFileSync(join(dir, 'c.html'), page(extra));
-      const said = execFileSync(process.execPath, [join(here, 'engine', 'render.mjs'), join(dir, 'c.html'), join(dir, 'c.mp4'), '--size', '320x240', '--fps', '10'], { encoding: 'utf8' });
-      equal(said.includes(how), true, said);
-    }
-  }
   const packed = execFileSync(TAR, ['-tzf', join(dir, 'p.tgz')], { encoding: 'utf8' }).split(/\r?\n/).filter(Boolean);
   rmSync(dir, { recursive: true, force: true });
   deepEqual(found, ['a.css', 'late.woff2', 'p.html']);

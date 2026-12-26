@@ -5,7 +5,7 @@
 <p align="center">
   <b>Up, and back.</b><br>
   <i>A Google Colab GPU for every Claude Code project.</i><br>
-  <sub>Version 1.1.0 · <a href="https://eyver.top/telstar/">Website</a></sub>
+  <sub>Version 1.2.0 · <a href="https://eyver.top/telstar/">Website</a></sub>
 </p>
 
 <p align="center">

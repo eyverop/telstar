@@ -5,7 +5,7 @@
 <p align="center">
   <b>送上去，带回来。</b><br>
   <i>为每个 Claude Code 项目接上 Google Colab 的 GPU。</i><br>
-  <sub>版本 1.1.0 · <a href="https://eyver.top/telstar/">网站</a></sub>
+  <sub>版本 1.2.0 · <a href="https://eyver.top/telstar/">网站</a></sub>
 </p>
 
 <p align="center">

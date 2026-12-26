@@ -5,7 +5,7 @@
 <p align="center">
   <b>Sube y vuelve.</b><br>
   <i>Una GPU de Google Colab para todos tus proyectos de Claude Code.</i><br>
-  <sub>Versión 1.1.0 · <a href="https://eyver.top/telstar/">Web</a></sub>
+  <sub>Versión 1.2.0 · <a href="https://eyver.top/telstar/">Web</a></sub>
 </p>
 
 <p align="center">
