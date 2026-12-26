@@ -93,7 +93,7 @@ A machine turns itself off after 4 idle minutes, even if you close your computer
 ## Limits
 
 - **Plan and units.** GPUs such as the L4 need a paid Colab plan or compute units, and units are spent while a machine is on. Google AI Plus includes 50 units a month and AI Pro 200, according to [Google](https://one.google.com/about/google-ai-plans/) on 25 December 2026. A T4 with 8 cores cost 2.17 units an hour and a standard one 1.32 on the day it was measured.
-- **Availability.** Telstar asks for a G4, an A100, an L4 and a T4, in that order, and takes the first one free. If there is none it says so and Claude does the job on your computer. The first two spend several times more units per hour; `--gpu L4` or `--gpu T4` picks a cheaper one. `--gpu best` also trades a lesser machine that is on and idle. Many accounts get one machine at a time.
+- **Availability.** Telstar asks for a G4, an A100, an L4 and a T4, in that order, and takes the first one free. If there is none it says so and Claude does the job on your computer. The first two spend several times more units per hour; `--gpu L4` or `--gpu T4` picks a cheaper one. `--gpu best` also trades a lesser machine that is on and idle; if nothing better is free you get a T4 back about two minutes later, and it may be the 2-core one. Many accounts get one machine at a time.
 - **Privacy.** What the job needs is uploaded to a Google machine. `.git`, `node_modules` and `.env*` stay out, but other files with keys or client data do not: keep them out of the folder.
 - **Small jobs.** Anything that takes under half a minute on your computer is faster there.
 - **Cancelling.** If you stop a command, the job goes on in the cloud until it ends or you run `telstar stop`.
