@@ -9,14 +9,14 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const HELP = `telstar install                       set everything up: Colab CLI, Claude Code skill and Google sign-in
 telstar render page.html out.mp4      draw an HTML video on the GPU
         [--size 1920x1080] [--fps 30] [--crf 20] [--scale 2] [--alpha] [--audio a.mp3] [--lang en]
-        [--variant b] [--cuts 3,8.5] [--fast] [--with extra1,extra2]
+        [--variant b] [--cuts 3,8.5] [--fast] [--shots] [--with extra1,extra2]
 telstar run "command" [--dir folder] [--get result] [--to file]
                                       run anything there: Blender, ffmpeg, Python, a model
 telstar status                        machines that are on, and compute units left
 telstar stop                          turn the machines off now
 telstar login                         sign in to Google
 
---gpu best|G4|A100|L4|T4   without it: whatever is already on, else an L4, else a T4. best: the same, starting at a G4`;
+--gpu best|G4|A100|L4|T4   without it: the machine that is on, else the best one free. best: also trades an idle lesser one`;
 
 const CLI_VERSION = '0.8.1'; // local.py drives this version's commands
 const GPUS = ['L4', 'T4', 'G4', 'A100'];
@@ -101,7 +101,7 @@ async function work({ gpu, tools, prepare }) {
     const boot = join(tmp, 'boot.py');
     writeFileSync(boot, `${remote}\n_boot(${JSON.stringify(tools)})\n`);
     // The machine is requested now, while the files are still being packed
-    const cli = local({ gpu: gpu === 'BEST' ? 'G4' : gpu || 'L4', auto: !gpu || gpu === 'BEST', boot });
+    const cli = local({ gpu: !gpu || gpu === 'BEST' ? 'G4' : gpu, auto: !gpu || gpu === 'BEST', swap: gpu === 'BEST', boot });
     let job;
     try {
       job = await prepare(join(tmp, id + '.tgz'));
@@ -249,6 +249,15 @@ async function test() {
   mkdirSync(join(dir, 'far'));
   writeFileSync(join(dir, 'far', 'sound.wav'), 'x');
   pack(join(dir, 'p.tgz'), dir + sep, [join(dir, 'p.html')], [join(dir, 'far', 'sound.wav')]);
+  // Only a canvas that is all there is to see may skip the screenshots
+  if (!spawnSync('ffmpeg', ['-version']).error) {
+    const page = (extra) => `<style>body{margin:0}canvas{display:block}p{position:absolute;top:0}</style><canvas width="320" height="240"></canvas>${extra}<script>duration = 1; const g = document.querySelector('canvas').getContext('2d'); render = (t) => { g.fillStyle = '#c33'; g.fillRect(0, 0, 320, 240); g.fillStyle = '#fff'; g.fillRect(t * 200, 90, 60, 60); };</script>`;
+    for (const [extra, how] of [['', 'from the canvas'], ['<p>text on top</p>', 'from screenshots']]) {
+      writeFileSync(join(dir, 'c.html'), page(extra));
+      const said = execFileSync(process.execPath, [join(here, 'engine', 'render.mjs'), join(dir, 'c.html'), join(dir, 'c.mp4'), '--size', '320x240', '--fps', '10'], { encoding: 'utf8' });
+      equal(said.includes(how), true, said);
+    }
+  }
   const packed = execFileSync(TAR, ['-tzf', join(dir, 'p.tgz')], { encoding: 'utf8' }).split(/\r?\n/).filter(Boolean);
   rmSync(dir, { recursive: true, force: true });
   deepEqual(found, ['a.css', 'late.woff2', 'p.html']);
@@ -256,8 +265,11 @@ async function test() {
   const py = python();
   if (!py) return console.log('ok (local.py not tested: the Colab CLI is not installed)');
   execFileSync(py.exe, ['-c', `import sys; sys.path.insert(0, sys.argv[1])
-from local import plan
-assert plan("L4", True, set(), set()) == ["L4", "T4"]
+import os, tempfile, local
+from local import alone, better, plan
+assert plan("G4", True, set(), set()) == ["G4", "A100", "L4", "T4"]
+assert better({"T4"}, set()) == ["G4", "A100", "L4"]
+assert better({"L4"}, {"G4", "A100"}) == [] == better({"G4"}, set()) == better(set(), set())
 assert plan("L4", True, set(), {"L4"}) == ["T4"]
 assert plan("L4", True, set(), {"L4", "T4"}) == ["T4"]
 assert plan("L4", True, {"T4"}, set()) == ["T4"]
@@ -265,6 +277,13 @@ assert plan("L4", True, {"T4", "L4"}, {"L4"}) == ["L4"]
 assert plan("L4", True, {"A100"}, set()) == ["A100"]
 assert plan("G4", True, set(), {"A100"}) == ["G4", "L4", "T4"]
 assert plan("A100", False, {"T4"}, {"A100"}) == ["A100"]
+with tempfile.TemporaryDirectory() as local.TMP:
+    mark = os.path.join(local.TMP, "telstar-job-1")
+    assert alone()
+    open(mark, "w").close()
+    assert not alone()  # another session is working: its machine stays on
+    os.utime(mark, (0, 0))
+    assert alone()
 compile(open(sys.argv[1] + "/remote.py", encoding="utf8").read(), "remote.py", "exec")`, here], { stdio: 'inherit', env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1', ...py.env } });
   console.log('ok');
 }
