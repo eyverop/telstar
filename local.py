@@ -10,6 +10,7 @@ import os
 import re
 import sys
 import tempfile
+import threading
 import time
 
 os.environ.setdefault("REQUEST_TIMEOUT", "60")  # the CLI gives a slow connection 10 s, and then takes it for a lost one
@@ -56,6 +57,8 @@ def leave(code):
     """After a lost connection the CLI leaves a thread listening, and a normal exit would wait for it forever."""
     sys.stdout.flush()
     sys.stderr.flush()
+    with contextlib.suppress(OSError):
+        os.remove(os.path.join(TMP, f"telstar-job-{os.getpid()}"))
     os._exit(code)
 
 
@@ -93,17 +96,46 @@ def plan(want, auto, running, refused):
     return on[:1] or [g for g in ORDER[ORDER.index(want):] if g not in refused or g == "T4"]
 
 
+def better(running, refused):
+    """Cards worth trading the machine that is on for."""
+    on = [g for g in ORDER if g in running]
+    return [g for g in ORDER[:ORDER.index(on[0])] if g not in refused] if on else []
+
+
+def here():
+    """Leave a sign of life while this job lasts, so that no other session turns its machine off."""
+    mark = os.path.join(TMP, f"telstar-job-{os.getpid()}")
+    while True:
+        open(mark, "w").close()
+        time.sleep(15)
+
+
+def alone():
+    for f in os.listdir(TMP):
+        if f.startswith("telstar-job-") and f != f"telstar-job-{os.getpid()}":
+            with contextlib.suppress(OSError):  # it finished meanwhile
+                if time.time() - os.path.getmtime(os.path.join(TMP, f)) < 60:
+                    return False
+    return True
+
+
 def no(gpu):
     return os.path.join(TMP, f"telstar-no-{gpu.lower()}")
 
 
-def machine(want, auto, boot):
+def machine(want, auto, boot, swap=False):
     with lock():
         ok, listed = colab("sessions")
         if not ok:
             fail(listed)
         running = {g.upper() for g in re.findall(r"\[telstar-(\w+)\]", listed)}
         refused = {g for g in ORDER if os.path.exists(no(g)) and time.time() - os.path.getmtime(no(g)) < REFUSED_MIN * 60}
+        if swap and better(running, refused) and alone():
+            # Many accounts get one machine at a time: the lesser one has to go before asking
+            for gpu in running:
+                print(f"Trading the idle {gpu} for a better card...", file=sys.stderr, flush=True)
+                colab("stop", "-s", f"telstar-{gpu.lower()}")
+            running = set()
         text = ""
         options = plan(want, auto, running, refused)
         for gpu in options:
@@ -145,7 +177,8 @@ def main():
         return
 
     t = time.time()
-    name = machine(cfg["gpu"], cfg["auto"], cfg["boot"])
+    threading.Thread(target=here, daemon=True).start()
+    name = machine(cfg["gpu"], cfg["auto"], cfg["boot"], cfg.get("swap"))
     ready = time.time() - t
     line = sys.stdin.readline()
     if not line:

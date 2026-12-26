@@ -37,10 +37,11 @@ The page sets `window.duration` (seconds) and `window.render = (t) => …`, whic
 
 ## GPU
 
-Never wait for a better card: ask for the best one the job can use, and take what is free. The result is the same on all of them; only the time changes.
+Telstar always asks for the best card first (G4, A100, L4, T4) and takes the first one free, without waiting. The one Google had none of is skipped for half an hour. The result is the same on all of them; only the time changes.
 
-- **HTML videos and ffmpeg:** leave `--gpu` out. It uses the machine that is on, else an L4, else a T4 with 8 cores. Drawing is mostly processor work: an L4 took 9.7 s where that T4 took 13.
-- **Models, CUDA and 3D scenes of more than about two minutes, or that do not fit in 16 GB:** `--gpu best`. It asks for a G4, an A100, an L4 and a T4, in that order, and skips for half an hour the ones Google had none of. The top two cost several times more per hour.
+- **Short jobs:** leave `--gpu` out. A machine that is already on is reused, because starting another one takes longer than the job.
+- **Models, CUDA and 3D scenes of more than about two minutes, or that do not fit in 16 GB:** `--gpu best`. It also trades a lesser machine that is on for a better one, if no other session on this computer is using it. Colab does not say beforehand whether a better one is free: when none is, the trade costs about two minutes and may end in a 2-core T4.
+- The G4 and the A100 cost several times more units per hour than an L4. To spend less: `--gpu L4` or `--gpu T4`.
 - Many accounts get one machine at a time, so jobs line up on it. `--gpu A100` fails while another one is on: `T stop` first, if no other session is using it.
 
 A new 3D scene goes to [Bob](https://github.com/bndrwe/bob) first. Blender is for what Bob does not do.

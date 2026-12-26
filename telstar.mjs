@@ -16,7 +16,7 @@ telstar status                        machines that are on, and compute units le
 telstar stop                          turn the machines off now
 telstar login                         sign in to Google
 
---gpu best|G4|A100|L4|T4   without it: whatever is already on, else an L4, else a T4. best: the same, starting at a G4`;
+--gpu best|G4|A100|L4|T4   without it: the machine that is on, else the best one free. best: also trades an idle lesser one`;
 
 const CLI_VERSION = '0.8.1'; // local.py drives this version's commands
 const GPUS = ['L4', 'T4', 'G4', 'A100'];
@@ -101,7 +101,7 @@ async function work({ gpu, tools, prepare }) {
     const boot = join(tmp, 'boot.py');
     writeFileSync(boot, `${remote}\n_boot(${JSON.stringify(tools)})\n`);
     // The machine is requested now, while the files are still being packed
-    const cli = local({ gpu: gpu === 'BEST' ? 'G4' : gpu || 'L4', auto: !gpu || gpu === 'BEST', boot });
+    const cli = local({ gpu: !gpu || gpu === 'BEST' ? 'G4' : gpu, auto: !gpu || gpu === 'BEST', swap: gpu === 'BEST', boot });
     let job;
     try {
       job = await prepare(join(tmp, id + '.tgz'));
@@ -256,8 +256,11 @@ async function test() {
   const py = python();
   if (!py) return console.log('ok (local.py not tested: the Colab CLI is not installed)');
   execFileSync(py.exe, ['-c', `import sys; sys.path.insert(0, sys.argv[1])
-from local import plan
-assert plan("L4", True, set(), set()) == ["L4", "T4"]
+import os, tempfile, local
+from local import alone, better, plan
+assert plan("G4", True, set(), set()) == ["G4", "A100", "L4", "T4"]
+assert better({"T4"}, set()) == ["G4", "A100", "L4"]
+assert better({"L4"}, {"G4", "A100"}) == [] == better({"G4"}, set()) == better(set(), set())
 assert plan("L4", True, set(), {"L4"}) == ["T4"]
 assert plan("L4", True, set(), {"L4", "T4"}) == ["T4"]
 assert plan("L4", True, {"T4"}, set()) == ["T4"]
@@ -265,6 +268,13 @@ assert plan("L4", True, {"T4", "L4"}, {"L4"}) == ["L4"]
 assert plan("L4", True, {"A100"}, set()) == ["A100"]
 assert plan("G4", True, set(), {"A100"}) == ["G4", "L4", "T4"]
 assert plan("A100", False, {"T4"}, {"A100"}) == ["A100"]
+with tempfile.TemporaryDirectory() as local.TMP:
+    mark = os.path.join(local.TMP, "telstar-job-1")
+    assert alone()
+    open(mark, "w").close()
+    assert not alone()  # another session is working: its machine stays on
+    os.utime(mark, (0, 0))
+    assert alone()
 compile(open(sys.argv[1] + "/remote.py", encoding="utf8").read(), "remote.py", "exec")`, here], { stdio: 'inherit', env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1', ...py.env } });
   console.log('ok');
 }
